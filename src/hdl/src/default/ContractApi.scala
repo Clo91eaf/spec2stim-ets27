@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Jianhao Ye <clo91eaf@qq.com>
+package spec2stim.hdl.default
+
+import spec2stim.hdl.{ContractApi, ContractArgs, InstanceContext, TypeImpl}
+import spec2stim.hdl.ltltpe.{Immediate, Property, Sequence}
+import spec2stim.hdl.reftpe.Referable
+
+import org.llvm.circt.scalalib.dialect.firrtl.operation.{
+  ContractApi as FirrtlContractApi,
+  VerifAssertApi,
+  VerifAssumeApi,
+  VerifEnsureApi,
+  VerifRequireApi,
+  given
+}
+import org.llvm.mlir.MlirOperation
+import org.llvm.mlir.scalalib.capi.ir.{Block, Context, Value, given}
+
+import java.lang.foreign.Arena
+
+export given_ContractApi.{Contract, Ensure, Require}
+
+given ContractApi with
+  private def inContract(
+    using Arena,
+    Block
+  ): Boolean =
+    Iterator
+      .iterate(summon[Block].getParentOperation)(_.getParentOperation)
+      .takeWhile(op => MlirOperation.ptr(op.segment).address != 0)
+      .exists(_.getName.str == "firrtl.contract")
+
+  private def propertyValue(
+    property: Immediate | Sequence | Property
+  )(
+    using Arena,
+    TypeImpl
+  ): Value =
+    property match
+      case immediate: Immediate => immediate.refer
+      case sequence:  Sequence  => sequence.refer
+      case prop:      Property  => prop.refer
+
+  def Contract[In <: Referable[?] | Tuple, Out](
+    args:        In = EmptyTuple
+  )(
+    using shape: ContractArgs[In, Out]
+  )(body:        Out => (Arena, Context, Block) ?=> Unit
+  )(
+    using Arena,
+    Context,
+    Block,
+    sourcecode.File,
+    sourcecode.Line,
+    TypeImpl
+  ): Out =
+    val inputValues = shape.values(args).map(_.refer)
+    val inputTypes  = inputValues.map(_.getType)
+    val contract    = summon[FirrtlContractApi].op(inputs = inputValues, resultTypes = inputTypes, location = locate)
+
+    contract.operation.appendToBlock()
+    try
+      val block    = contract.block
+      val bodyArgs = shape.results(args, block.getArgument)
+      body(bodyArgs)(
+        using summon[Arena],
+        summon[Context],
+        block
+      )
+    catch
+      case error: Throwable =>
+        contract.operation.removeFromParent()
+        contract.operation.destroy()
+        throw error
+
+    shape.results(args, contract.operation.getResult)
+
+  def Require(
+    property: Immediate | Sequence | Property
+  )(
+    using Arena,
+    Context,
+    Block,
+    sourcecode.File,
+    sourcecode.Line,
+    sourcecode.Name.Machine,
+    InstanceContext,
+    TypeImpl
+  ): Unit =
+    Require(property, valName)
+
+  def Ensure(
+    property: Immediate | Sequence | Property
+  )(
+    using Arena,
+    Context,
+    Block,
+    sourcecode.File,
+    sourcecode.Line,
+    sourcecode.Name.Machine,
+    InstanceContext,
+    TypeImpl
+  ): Unit =
+    Ensure(property, valName)
+
+  def Require(
+    property: Immediate | Sequence | Property,
+    label:    String
+  )(
+    using Arena,
+    Context,
+    Block,
+    sourcecode.File,
+    sourcecode.Line,
+    TypeImpl
+  ): Unit =
+    val value = propertyValue(property)
+    val op    =
+      if inContract then summon[VerifRequireApi].op(value, Some(label), locate).operation
+      else summon[VerifAssumeApi].op(value, Some(label), locate).operation
+    op.appendToBlock()
+
+  def Ensure(
+    property: Immediate | Sequence | Property,
+    label:    String
+  )(
+    using Arena,
+    Context,
+    Block,
+    sourcecode.File,
+    sourcecode.Line,
+    TypeImpl
+  ): Unit =
+    val value = propertyValue(property)
+    val op    =
+      if inContract then summon[VerifEnsureApi].op(value, Some(label), locate).operation
+      else summon[VerifAssertApi].op(value, Some(label), locate).operation
+    op.appendToBlock()

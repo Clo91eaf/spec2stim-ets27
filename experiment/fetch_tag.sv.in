@@ -1,0 +1,29 @@
+module top(input clk_i, input [2:0] opcode, input [5:0] nodeslot,
+           input [9:0] feature_count, input [9:0] neighbour_count);
+  reg valid_i = 0;
+  always @(posedge clk_i) valid_i <= 1;
+  // A formal issue slot drives one native command. The native controller handles
+  // command-specific waits on replay. Move 0=allocate, 1=deallocate, 2=adjacency,
+  // 3=message, 4=scale and the three numeric arguments into the witness.
+  always @* if (valid_i) assume(opcode <= 4 && feature_count >= 1 && neighbour_count >= 1);
+  (* keep *) wire [28:0] value_i = {opcode,nodeslot,feature_count,neighbour_count};
+  wire request = valid_i && opcode >= 2;
+  wire [2:0] req_opcode = opcode - 1'b1;
+  wire [9:0] req_count = opcode == 3 ? 0 : neighbour_count;
+  wire tag_free, req_ready, resp_valid, adj_fetch, msg_fetch, scale_factor_queue_full;
+  prefetcher_fetch_tag dut(.core_clk(clk_i), .resetn(valid_i),
+    .allocation_valid(valid_i && opcode == 0), .allocation_nodeslot(nodeslot),
+    .allocation_feature_count(feature_count), .deallocation_valid(valid_i && opcode == 1),
+    .nsb_prefetcher_req_valid(request), .nsb_prefetcher_req_ready(req_ready),
+    .nsb_prefetcher_req({req_opcode,34'd0,11'd0,11'd0,nodeslot,2'd0,req_count}),
+    .nsb_prefetcher_resp_ready(1'b1), .nsb_prefetcher_resp_valid(resp_valid), .tag_free(tag_free),
+    .fetch_tag_adj_rm_req_valid(adj_fetch), .fetch_tag_adj_rm_req_ready(1'b1),
+    .fetch_tag_adj_rm_resp_valid(1'b1), .fetch_tag_adj_rm_resp_data(512'd0),
+    .fetch_tag_adj_rm_resp_last(1'b0), .fetch_tag_adj_rm_resp_axi_id(4'd0),
+    .fetch_tag_msg_rm_req_valid(msg_fetch), .fetch_tag_msg_rm_req_ready(1'b1),
+    .fetch_tag_msg_rm_resp_valid(1'b1), .fetch_tag_msg_rm_resp_axi_id(4'd0),
+    .fetch_tag_msg_rm_resp_data(512'd0), .fetch_tag_msg_rm_resp_last(1'b0),
+    .message_channel_req_valid(1'b1), .message_channel_req(0), .message_channel_resp_ready(1'b1),
+    .scale_factor_queue_pop(1'b0), .scale_factor_queue_full(scale_factor_queue_full),
+    .layer_config_adjacency_list_address_lsb_value(0), .layer_config_in_messages_address_lsb_value(0),
+    .layer_config_scale_factors_address_lsb_value(32'd0), .layer_config_scale_factors_address_msb_value(2'd0));

@@ -1,0 +1,24 @@
+@UPSTREAM_CONTEXT@
+
+Implement the coverage plan as a self-contained Scala 3 goal body. Return {"scala":"..."}. The body runs once in the monitored module. The formal tool searches the RTL for one witness per goal within 64 clocks, with the cover monitor already reset. Native replay appends accepted transactions from these witnesses to the existing stream.
+
+Use ordinary Scala to organize registrations. Loops, collections, control flow and local helpers may call Gen(target, label) multiple times or conditionally. Multiple goals belong in the same reply. Give every expanded goal its own label. The registration interface is Gen(target: Referable[Bool] | Sequence | Property, label: String): Unit. Labels must be distinct SystemVerilog identifiers.
+
+Build temporal goals with Spec2Stim: a.S.##(lo, Some(hi))(b) means b occurs lo to hi clocks after a; past(io.x, n) reads an earlier clock. Hardware expressions have types Referable[Bool] and Referable[UInt]; leave the return types of hardware helpers to inference.
+
+For a single input case, match its data at the driver's acceptance event. For a dependency, register the whole ordered sequence as one goal. For an output that can hold without a transfer, start with a real accepted input and then match the observed output in its response window:
+  for c <- Seq(0, 1) do
+    Gen(accepted(c).S.##(lo, Some(hi))(observed(c)), s"response_$c")
+The operands in this expression are examples: define them using this DUT. Read the interface's transfer rule. On a ready/valid channel a transfer occurs when valid and ready are both high in the same sample. Include both in that step of the goal. On a strobe-only interface use its enable. Match a response on the clock specified for that response. For several consecutive steps use a.S.##(1)(b).##(1)(c), or fold a table of steps using ##. Use actual clock spacing. A sequence of k value changes includes its initial value and k subsequent samples.
+
+Compute encodings and masks as Scala values, widening before a shift: BigInt(tag) << 26. For example, declare def u32(x: BigInt) = (x & ((BigInt(1) << 32) - 1)).U(32) to infer the literal reference type. Signed literals use BigInt(n).S(w). On hardware, compare fields with word.asBits.bits(hi,lo).asUInt === literal. Hardware Bool predicates use &, | and ! (never && or ||). Gen and the Spec2Stim hardware API are prebound. Define every local helper used in your answer.
+
+@REFERENCES@
+@BINDING@
+@FORMAL_INTERFACE@
+
+@ERROR_FEEDBACK@
+If compilation or elaboration failed, zero goals from that body were replayed. Fix every diagnostic; line numbers refer to lines of your Scala body. Let Scala infer a literal helper's return type. If formal matched but issued zero transactions, it compiled: include the first real transfer in the temporal condition.
+@NEXT_ROUND@
+@PREVIOUS_GEN_RESULTS@
+After successful replay, a complete reply appends a new batch of witnesses. This reply may target just the missing cases and their prerequisites. UNREACHED BINS lists a random sample of the missing bins: when the sample belongs to a family of bins, register every case of that family that the native coverage could still lack. Only for a bin whose own goal already issued input and still missed it, add a few alternative scenarios that vary operands, spacing or preconditions.

@@ -1,0 +1,26 @@
+@UPSTREAM_CONTEXT@
+
+Implement the coverage plan as a self-contained Scala 3 goal body. Return {"scala":"..."}. The body runs once inside goals { ... } and declares goal families. The formal tool searches the RTL for one witness per goal within 64 clocks, with the cover monitor already reset. Native replay appends accepted transactions from these witnesses to the existing stream.
+
+Declare every goal with a family. A goal is a Referable[Bool], Sequence or Property. Labels are derived from the family name and its parameters, and formal results are reported per family and parameter:
+  goal("name")(g)                        one goal
+  sweep("name", table)(v => g)           one goal per table entry: Ints, Strings, (x, y) tuples or case-class rows
+  forRange("name", lo to hi)(i => g)     one goal per integer
+  cross("name", as, bs)((a, b) => g)     one goal per pair
+  onlyIf(condition)(families)            the enclosed families only when an elaboration-time Boolean holds
+Family names match [A-Za-z_][A-Za-z0-9_]* and are distinct. A family registers at most 4096 goals and a body at most 8192. Build temporal goals with:
+  a.S.##(lo, Some(hi))(b)                b lo to hi clocks after a; past(io.x, n) reads an earlier clock
+The body is checked when it compiles. Compute tables with val, non-recursive def, if/match, case classes and immutable Seq, Vector, List, Map and Range values with map, flatMap, filter, foldLeft, zip, scanLeft and for ... yield. var, while, for without yield, foreach, recursion, mutable collections, iterators, Gen, imports and exceptions are rejected: put the cases in a table and register it with one family. Hardware expressions have types Referable[Bool] and Referable[UInt], not Bool or UInt; leave the return types of hardware helpers to inference.
+
+For a single input case, match its data at the driver's acceptance event. For a dependency, register the whole ordered sequence as one goal. For an output that can hold without a transfer, start with a real accepted input and then match the observed output in its response window:
+  sweep("response", cases)(c => accepted(c).S.##(lo, Some(hi))(observed(c)))
+The operands in this expression are examples: define them using this DUT. Read the interface's transfer rule. On a ready/valid channel a transfer occurs when valid and ready are both high in the same sample. Include both in that step of the goal. On a strobe-only interface use its enable. Match a response on the clock specified for that response. For several consecutive steps use a.S.##(1)(b).##(1)(c), or fold a table of steps using ##. Use actual clock spacing. A sequence of k value changes includes its initial value and k subsequent samples.
+
+Compute encodings and masks as Scala values, widening before a shift: BigInt(tag) << 26. For example, declare def u32(x: BigInt) = (x & ((BigInt(1) << 32) - 1)).U(32) to infer the literal reference type. Signed literals use BigInt(n).S(w). On hardware, compare fields with word.asBits.bits(hi,lo).asUInt === literal. Hardware Bool predicates use &, | and ! (never && or ||). Only the families above and the Spec2Stim API are prebound. Define every local helper used in your answer.
+
+@REFERENCES@
+@BINDING@
+@FORMAL_INTERFACE@
+
+@ERROR_FEEDBACK@
+@NEXT_ROUND@

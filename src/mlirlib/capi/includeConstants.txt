@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025 Jiuyang Liu <liu@jiuyang.me>
+
+MlirDiagnosticError                # header: $MLIR_INSTALL_PATH/include/mlir-c/Diagnostics.h
+MlirDiagnosticNote                 # header: $MLIR_INSTALL_PATH/include/mlir-c/Diagnostics.h
+MlirDiagnosticRemark               # header: $MLIR_INSTALL_PATH/include/mlir-c/Diagnostics.h
+MlirDiagnosticWarning              # header: $MLIR_INSTALL_PATH/include/mlir-c/Diagnostics.h
+MlirWalkPostOrder                             # header: $MLIR_INSTALL_PATH/include/mlir-c/IR.h
+MlirWalkPreOrder                              # header: $MLIR_INSTALL_PATH/include/mlir-c/IR.h
+MlirWalkResultAdvance                         # header: $MLIR_INSTALL_PATH/include/mlir-c/IR.h
+MlirWalkResultInterrupt                       # header: $MLIR_INSTALL_PATH/include/mlir-c/IR.h
+MlirWalkResultSkip                            # header: $MLIR_INSTALL_PATH/include/mlir-c/IR.h

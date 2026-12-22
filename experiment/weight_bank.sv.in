@@ -1,0 +1,24 @@
+module top(input clk_i);
+  (* anyconst *) reg [6:0] in_features, out_features;
+  always @* assume(in_features >= 1 && in_features <= 64 && out_features >= 1 && out_features <= 64);
+  reg [2:0] reset_count = 0;
+  always @(posedge clk_i) if (reset_count < 3) reset_count <= reset_count + 1'b1;
+  wire resetn = reset_count == 3;
+  wire req_ready, resp_valid, req_ready_channel;
+  reg started = 0;
+  wire valid_i = resetn && !started && req_ready;
+  always @(posedge clk_i) if (valid_i) started <= 1;
+  (* keep *) wire [13:0] value_i = {in_features, out_features};
+  wire [33792:0] weight_channel_resp;
+  wire [1023:0] valid_mask = weight_channel_resp[1024:1];
+  wire done = weight_channel_resp[0];
+  prefetcher_weight_bank dut(.core_clk(clk_i), .resetn(resetn),
+    .nsb_prefetcher_weight_bank_req_valid(valid_i || started),
+    .nsb_prefetcher_weight_bank_req_ready(req_ready),
+    .nsb_prefetcher_weight_bank_req({3'd0,34'd0,4'd0,in_features,4'd0,out_features,6'd0,2'd0,10'd0}),
+    .weight_bank_axi_rm_fetch_req_ready(1'b1), .weight_bank_axi_rm_fetch_resp_valid(1'b1),
+    .weight_bank_axi_rm_fetch_resp_last(1'b0), .weight_bank_axi_rm_fetch_resp_data(512'd0),
+    .weight_bank_axi_rm_fetch_resp_axi_id(4'd0), .weight_channel_req_valid(1'b1),
+    .weight_channel_req_ready(req_ready_channel), .weight_channel_req(0),
+    .weight_channel_resp_valid(resp_valid), .weight_channel_resp_ready(1'b1),
+    .weight_channel_resp(weight_channel_resp), .layer_config_weights_address_lsb_value(32'd0));

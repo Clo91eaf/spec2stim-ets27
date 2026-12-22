@@ -1,0 +1,24 @@
+module top(input clk_i, input [31:0] value_i);
+  reg [2:0] boot = 0;
+  always @(posedge clk_i) if (boot < 4) boot <= boot + 1'b1;
+  wire rst_ni = boot >= 3;
+  wire instr_req, data_req, data_we;
+  wire [31:0] instr_addr, data_addr, data_wdata;
+  reg instr_gnt = 0, instr_rvalid = 0, data_gnt = 0, data_rvalid = 0;
+  reg [31:0] instr_rdata = 0, data_rdata = 0;
+  // A symbolic instruction is consumed at each granted fetch; captured words
+  // are passed in order to the native controller's streaming instruction queue.
+  (* keep *) wire valid_i = rst_ni && instr_gnt;
+  always @(posedge clk_i) begin
+    instr_gnt <= rst_ni && instr_req && !instr_gnt;
+    instr_rvalid <= valid_i;
+    if (valid_i) instr_rdata <= value_i;
+    data_gnt <= rst_ni && data_req && !data_gnt;
+    data_rvalid <= data_gnt;
+    if (data_gnt) data_rdata <= data_we && data_wdata != 0 ? 32'hdeadbaad : instr_rdata;
+  end
+  cocotb_ibex dut(.clk_i(clk_i), .rst_ni(rst_ni), .instr_req_o(instr_req),
+    .instr_addr_o(instr_addr), .instr_gnt_i(instr_gnt), .instr_rvalid_i(instr_rvalid),
+    .instr_rdata_i(instr_rdata), .data_req_o(data_req), .data_we_o(data_we),
+    .data_addr_o(data_addr), .data_wdata_o(data_wdata), .data_gnt_i(data_gnt),
+    .data_rvalid_i(data_rvalid), .data_rdata_i(data_rdata));

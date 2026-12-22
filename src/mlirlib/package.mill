@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025 Jiuyang Liu <liu@jiuyang.me>
+package build.mlirlib
+
+import mill._
+import mill.scalalib._
+
+import build.{v, PanamaModule, Spec2StimScalaModule}
+
+object `package` extends Spec2StimScalaModule with PanamaModule {
+  def scalaVersion = Task(v.scala)
+
+  def includeConstantsFile = Task.Source(moduleDir / "capi" / "includeConstants.txt")
+
+  def includeFunctionsFile = Task.Source(moduleDir / "capi" / "includeFunctions.txt")
+
+  def includeStructsFile = Task.Source(moduleDir / "capi" / "includeStructs.txt")
+
+  def includeTypedefsFile = Task.Source(moduleDir / "capi" / "includeTypedefs.txt")
+
+  def includeUnionsFile = Task.Source(moduleDir / "capi" / "includeUnions.txt")
+
+  def includeVarsFile = Task.Source(moduleDir / "capi" / "includeVars.txt")
+
+  def linkLibrariesFile = Task.Source(moduleDir / "capi" / "linkLibraries.txt")
+
+  def target = Task("org.llvm.mlir")
+
+  def headerClassName = Task("CAPI")
+
+  def header = Task.Source(moduleDir / "capi" / "jextract-headers.h")
+
+  def mlirInstallPath = Task.Input(
+    os.Path(Task.env.getOrElse("MLIR_INSTALL_PATH", "MLIR_INSTALL_PATH not found, you are not in the nix env?"))
+  )
+
+  def jextractBinary = Task.Input(
+    os.Path(
+      Task.env.getOrElse("JEXTRACT_INSTALL_PATH", "JEXTRACT_INSTALL_PATH not found, you are not in the nix env?")
+    ) / "bin" / "jextract"
+  )
+
+  def includePaths = Task(Seq(PathRef(mlirInstallPath() / "include")))
+
+  def libraryPaths = Task(Seq(PathRef(mlirInstallPath() / "lib")))
+
+}

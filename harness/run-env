@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Run Python with the tool environment of harness/env.local.sh.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd); ART=$(dirname "$here")
+source "$here/env.local.sh"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+export PYTHONPATH="$ART/third-party/llm4dv:$ART/experiment${EXTRA_PYTHONPATH:+:$EXTRA_PYTHONPATH}"
+export LD_LIBRARY_PATH="${EXTRA_LD_LIBRARY_PATH:-}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$TOOL_PATH:$PATH"
+export SIR_GOAL_TOOLCHAIN="$ART/build/toolchain.json"
+exec "$PYTHON" "$@"

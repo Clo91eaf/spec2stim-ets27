@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+package build.spec2stim
+
+import mill._
+import mill.scalalib._
+import build.{circtlib, hdl, v, Spec2StimScalaModule}
+
+object `package` extends Spec2StimScalaModule {
+  def scalaVersion = Task(v.scala)
+  def moduleDeps   = Seq(hdl)
+  def mvnDeps      = Seq(v.oslib, v.upickle, v.sourcecode)
+  override def scalacOptions: T[Seq[String]] = Task(super.scalacOptions() :+ "-experimental")
+  override def forkArgs: T[Seq[String]] = Task(super.forkArgs() ++ circtlib.forkArgs())
+
+  /** Compile user-authored goals against this build of the hardware DSL. */
+  def goalToolchain = Task {
+    ujson.Obj(
+      "compiler" -> ujson.Arr.from(scalaCompilerClasspath().map(_.path.toString)),
+      "classpath" -> ujson.Arr.from(runClasspath().map(_.path.toString)),
+      "options" -> ujson.Arr.from(scalacOptions()),
+      "jvm" -> ujson.Arr.from(forkArgs())
+    )
+  }
+
+  def goalToolchainFile = Task {
+    os.write(Task.dest / "toolchain.json", ujson.write(goalToolchain(), indent = 2))
+    PathRef(Task.dest / "toolchain.json")
+  }
+
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if (( $# != 2 )); then echo "usage: prepare-rtl LLM4DV WORK_DIR" >&2; exit 2; fi
+here=$(cd "$(dirname "$0")" && pwd)
+rtl=$(realpath "$1/sdram_controller/src/sdram_controller.sv")
+mkdir -p "$2"
+cd "$2"
+# Expose the counter already read by the upstream transaction driver. The
+# model-authored goals only see the four SDRAM command output pins.
+yosys -Q -p "read_verilog -sv \"$rtl\"; expose sdram_controller/state_cnt; read_verilog -sv \"$here/driver.sv\"; hierarchy -top sdram_driver; proc -norom; flatten; opt -full; opt_clean; setundef -zero; clean -purge; write_verilog -noattr driver_flat.sv" >synthesis.log

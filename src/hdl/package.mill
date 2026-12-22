@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025 Jiuyang Liu <liu@jiuyang.me>
+package build.hdl
+
+import mill._
+import mill.scalalib._
+import os.Path
+
+import build.{circtlib, v, Spec2StimScalaModule}
+
+object `package` extends Spec2StimScalaModule { m =>
+  def scalaVersion = Task(v.scala)
+  def mvnDeps      = Seq(v.mainargs, v.oslib, v.upickle, v.sourcecode)
+  def moduleDeps   = Seq(circtlib)
+
+  override def scalacOptions: T[Seq[String]] = Task(
+    super.scalacOptions() ++ Seq("-Xprint-suspension", "-experimental", "-Xcheck-macros")
+  )
+
+}

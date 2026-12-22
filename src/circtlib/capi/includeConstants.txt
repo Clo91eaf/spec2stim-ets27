@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025 Jiuyang Liu <liu@jiuyang.me>
+
+FIRRTL_CONVENTION_INTERNAL         # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_CONVENTION_SCALARIZED       # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_DIRECTION_IN                # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_DIRECTION_OUT               # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_EVENT_CONTROL_AT_NEG_EDGE   # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_EVENT_CONTROL_AT_POS_EDGE   # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_LAYER_CONVENTION_BIND       # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_LAYER_CONVENTION_INLINE     # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_MEM_DIR_INFER               # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_MEM_DIR_READ                # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_MEM_DIR_READ_WRITE          # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_MEM_DIR_WRITE               # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_NAME_KIND_DROPPABLE_NAME    # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_NAME_KIND_INTERESTING_NAME  # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_RUW_NEW                     # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_RUW_OLD                     # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_RUW_UNDEFINED               # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_VALUE_FLOW_DUPLEX           # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_VALUE_FLOW_NONE             # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_VALUE_FLOW_SINK             # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+FIRRTL_VALUE_FLOW_SOURCE           # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/FIRRTL.h
+LTL_CLOCK_EDGE_BOTH         # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/LTL.h
+LTL_CLOCK_EDGE_NEG          # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/LTL.h
+LTL_CLOCK_EDGE_POS          # header: $CIRCT_INSTALL_PATH/include/circt-c/Dialect/LTL.h

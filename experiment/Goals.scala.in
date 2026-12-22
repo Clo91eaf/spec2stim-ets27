@@ -1,0 +1,33 @@
+// The trial runner inserts validated model-authored finite trace goals.
+import spec2stim.Gen
+import spec2stim.hdl.*
+import spec2stim.hdl.default.{*, given}
+import spec2stim.hdl.ltltpe.*
+import spec2stim.hdl.reftpe.*
+import spec2stim.hdl.valuetpe.*
+
+case class GoalParameters() extends Parameter
+given upickle.default.ReadWriter[GoalParameters] = upickle.default.macroRW
+class GoalLayers(p: GoalParameters) extends LayerInterface(p):
+  def layers = Seq.empty
+class GoalProbe(p: GoalParameters) extends DVBundle[GoalParameters, GoalLayers](p)
+class GoalIO(p: GoalParameters) extends HWBundle(p):
+  val clock = Flipped(Clock())
+  val init_n = Flipped(Bool())
+  val observe = Flipped(Bool())
+  val cs_n = Flipped(Bool())
+  val ras_n = Flipped(Bool())
+  val cas_n = Flipped(Bool())
+  val we_n = Flipped(Bool())
+
+@main def elaborateGoals(directory: String): Unit =
+  Gen.elaborate(os.Path(directory, os.pwd), GoalParameters()) {
+    @generator
+    object SdramGoals extends Generator[GoalParameters, GoalLayers, GoalIO, GoalProbe]:
+      override def moduleName(p: GoalParameters): String = "SdramGoals"
+      def architecture(p: GoalParameters) =
+        val io = summon[Interface[GoalIO]]
+        given ClockEvent = posedge(io.clock)
+        MODEL_GOALS
+    SdramGoals
+  }

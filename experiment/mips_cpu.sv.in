@@ -1,0 +1,6 @@
+module top(input clk_i, input [31:0] value_i);
+  // With valid_i high, one 32-bit MIPS instruction is accepted by the
+  // instruction memory interface. The address comes from the core.
+  wire valid_i;
+  wire [31:0] ibus_address;
+  mips_booted dut(.clk_i(clk_i), .value_i(value_i), .valid_i(valid_i), .ibus_address(ibus_address));

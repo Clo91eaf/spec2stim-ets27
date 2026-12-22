@@ -1,0 +1,9 @@
+[
+"precharge",
+"auto_refresh",
+"command_inhibit",
+"load_mode_register",
+"activate",
+"read",
+"write"
+]

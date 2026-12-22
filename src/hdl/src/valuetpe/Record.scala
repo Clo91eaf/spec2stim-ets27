@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2025 Jiuyang Liu <liu@jiuyang.me>
+package spec2stim.hdl.valuetpe
+
+import spec2stim.hdl.TypeImpl
+import spec2stim.hdl.magic.UntypedDynamicSubfield
+import spec2stim.hdl.reftpe.Ref
+
+import org.llvm.mlir.scalalib.capi.ir.{Block, Context, Type, Value}
+
+import java.lang.foreign.Arena
+
+trait Record extends Aggregate with Connectable with UntypedDynamicSubfield:
+  def Flipped[T <: Data](
+    name: String,
+    tpe:  T
+  )(
+    using TypeImpl
+  ): BundleField[T] = this.FlippedImpl(name, tpe)
+
+  def Aligned[T <: Data](
+    name: String,
+    tpe:  T
+  )(
+    using TypeImpl
+  ): BundleField[T] = this.AlignedImpl(name, tpe)
+
+  def getUntypedRefViaFieldValName(
+    refer:        Value,
+    fieldValName: String
+  )(
+    using Arena,
+    Block,
+    Context,
+    sourcecode.File,
+    sourcecode.Line
+  )(
+    using TypeImpl
+  ): Ref[Data] = this.getUntypedRefViaFieldValNameImpl(
+    refer,
+    fieldValName
+  )
+
+  def toMlirType(
+    using Arena,
+    Context,
+    TypeImpl
+  ): Type = this.toMlirTypeImpl

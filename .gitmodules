@@ -1,0 +1,6 @@
+[submodule "third-party/llm4dv"]
+	path = third-party/llm4dv
+	url = https://github.com/ZixiBenZhang/LLM4DV.git
+[submodule "third-party/pss-gen"]
+	path = third-party/pss-gen
+	url = https://github.com/andestech/pss-gen.git
